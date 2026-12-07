@@ -1,26 +1,3 @@
-FILE: requirements.txt
-Path in repo: requirements.txt
 
-```
-# Core
-numpy>=1.24
-pandas>=2.0
-PyYAML>=6.0
-tqdm>=4.65
-
-# Model
-torch>=2.0
-
-# Plots / notebooks
-matplotlib>=3.7
-jupyter>=1.0
-nbformat>=5.9
-
-# Dev
-pytest>=7.4
-```
-
-Notebooks only need numpy, pandas, torch, matplotlib, PyYAML, tqdm.
-nbformat + jupyter are only used by scripts/make_*.py (notebook generators).
 
 
