@@ -26,6 +26,23 @@ Run all` is the whole procedure.
 
 ---
 
+## Visual results — the whole project in ten figures
+
+[![Pipeline](visuals/01_pipeline.png)](visuals/README.md)
+
+**[`visuals/`](visuals/README.md) holds every explanatory image**: the pipeline,
+the two anomaly types, an end-to-end detection walkthrough, the dynamic threshold
+and its guardrails, the pruning rule, event-level scoring, the dataset and class
+gap, the headline scoreboard, and the network. Each carries a footnote saying
+whether it is a diagram, a demonstration run through the real `src/` code on
+synthetic data, or published numbers — nothing in that folder invents a
+measurement.
+
+[Browse all ten figures →](visuals/README.md) · regenerate with `make visuals`
+(no dataset needed, ~5 s).
+
+---
+
 ## How to read the results
 
 Two kinds of number appear below, and they answer different questions:
