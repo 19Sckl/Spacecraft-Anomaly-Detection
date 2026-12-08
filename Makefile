@@ -8,11 +8,12 @@
 #   make train       train the 12-channel representative subset (~60 min CPU)
 #   make full        train all 82 channels (2-6 h on CPU)
 #   make analysis    pruning ablation + discrepancy report
+#   make visuals     regenerate the explanatory figures in visuals/ (no data needed)
 #   make clean       remove caches and build artefacts
 
 PY ?= python3
 
-.PHONY: help install data test lint replay train full analysis notebook clean
+.PHONY: help install data test lint replay train full analysis visuals notebook clean
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -43,6 +44,9 @@ full:  ## train all 82 channels
 analysis:  ## pruning ablation + discrepancy report
 	$(PY) scripts/ablation_pruning.py
 	$(PY) scripts/discrepancy_report.py
+
+visuals:  ## regenerate the explanatory figures in visuals/ (no dataset needed)
+	$(PY) scripts/make_visuals.py --out-dir visuals
 
 notebook:  ## open the Colab quickstart locally
 	$(PY) -m jupyter notebook notebooks/00_colab_quickstart.ipynb
