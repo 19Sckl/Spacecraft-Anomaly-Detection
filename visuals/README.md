@@ -12,8 +12,10 @@ python scripts/make_visuals.py            # writes all 10 PNGs into ./visuals
 python scripts/make_visuals.py --out-dir /tmp/figs
 ```
 
-Requires only `numpy` + `matplotlib` (no dataset download, no training, ~5 s).
-Regenerate with `make visuals`.
+Requires only `numpy` + `matplotlib` — no dataset download, no training, ~10 s.
+Regenerate with `make visuals`. If `Pillow` is installed the PNGs are re-encoded
+to a 128-colour palette on the way out (2.6 MB → 0.9 MB for the set, visually
+identical on flat diagrams); without it they are simply written larger.
 
 ---
 

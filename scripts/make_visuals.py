@@ -93,8 +93,27 @@ def _save(fig, out_dir: Path, name: str) -> Path:
     path = out_dir / name
     fig.savefig(path, bbox_inches="tight", pad_inches=0.25)
     plt.close(fig)
-    print(f"  wrote {path.name}")
+    _palettise(path)
+    print(f"  wrote {path.name}  ({path.stat().st_size / 1024:.0f} KB)")
     return path
+
+
+def _palettise(path: Path, colors: int = 128) -> None:
+    """Re-encode a figure as a 128-colour PNG.
+
+    These are flat diagram and line-art figures, so a palette costs nothing
+    visible (~2.6 MB -> ~0.9 MB for the set) and keeps the gallery cheap to
+    clone. Skipped silently when Pillow is unavailable -- the PNG matplotlib
+    already wrote is perfectly good, just larger.
+    """
+    try:
+        from PIL import Image
+    except ImportError:  # pragma: no cover - optional dependency
+        return
+    img = Image.open(path).convert("RGB")
+    img = img.quantize(colors=colors, method=Image.Quantize.MEDIANCUT,
+                       dither=Image.Dither.NONE)
+    img.save(path, optimize=True)
 
 
 def _footnote(fig, text: str, y: float = 0.005) -> None:
