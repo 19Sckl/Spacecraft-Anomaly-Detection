@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install CPU PyTorch
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Install the package
+        run: pip install -e ".[dev]"
+
+      - name: Run the test suite
+        run: pytest -q
+
+      - name: Compile every module (catches syntax errors in scripts too)
+        run: |
+          python -m py_compile $(git ls-files '*.py')
+
+      - name: Validate the Colab notebook
+        run: |
+          python -c "
+          import nbformat, sys
+          nb = nbformat.read('notebooks/00_colab_quickstart.ipynb', as_version=4)
+          nbformat.validate(nb)
+          print(f'notebook OK ({len(nb.cells)} cells)')
+          "
+
+      - name: Check the CLI entry points
+        run: |
+          python scripts/run_all.py --help
+          python scripts/download_data.py --help
+          python scripts/make_summary_table.py --help
+          python scripts/ablation_pruning.py --help
+          python scripts/discrepancy_report.py --help
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff
+        run: |
+          pip install ruff
+          ruff check src scripts tests colab_utils.py

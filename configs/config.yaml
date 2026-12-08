@@ -1,0 +1,62 @@
+# Spacecraft Anomaly Detection - experiment configuration
+#
+# Defaults follow Hundman et al. 2018 (NASA JPL), "Detecting Spacecraft
+# Anomalies Using LSTMs and Nonparametric Dynamic Thresholding"
+# (arXiv:1802.04431), i.e. the Telemanom defaults.
+
+data:
+  root: data                    # contains train/ test/ labeled_anomalies.csv
+  labels_file: labeled_anomalies.csv
+  channels: null                # null = all 82 channels; or e.g. ["P-1", "T-1"]
+  max_channels: null            # quick runs: first N channels
+
+windowing:
+  l_s: 250                      # lookback window (steps) fed to the LSTM
+  n_predictions: 10             # multi-step horizon; predictions aggregated per timestep
+
+model:
+  layers: [80, 80]              # two stacked LSTM layers
+  dropout: 0.3
+  loss: mse
+  optimizer: adam
+  lr: 0.001
+  batch_size: 64
+  epochs: 35                    # upper bound; early stopping usually fires first
+  patience: 10
+  min_delta: 0.0003
+  validation_split: 0.2         # LAST 20% of the training file (time-ordered, no shuffle)
+  grad_clip: 1.0
+
+errors:
+  # EWMA span used to smooth |prediction error| before thresholding.
+  # The paper's span is 5% of the batch-window (70 * 30 * 0.05 = 105).
+  smoothing_span: 105
+  smoothing_perc: null          # if set (e.g. 0.05), overrides smoothing_span
+  warmup_fill: true             # fill the first l_s smoothed errors with their mean
+  warmup_fill_skip: ["C-2"]     # channels where the first anomaly sits inside the warm-up
+
+threshold:
+  # Nonparametric dynamic thresholding (paper section 4.2).
+  mode: windowed                # windowed = paper-faithful streaming; global = guide's simple version
+  exclude_prior_flags: true     # later windows ignore already-flagged points when pruning
+  z_min: 2.5                    # search candidates: mean + z * std for z in [z_min, z_max)
+  z_max: 10.0
+  z_step: 0.5
+  max_sequences: 5              # guardrail: reject candidates with more anomalous sequences
+  max_anom_fraction: 0.5        # guardrail: reject candidates flagging > 50% of points
+  error_buffer: 100             # widen anomalous sequences by +/- this many steps
+  inter_range_floor: 0.05       # anomaly sensitivity floor (paper Eq. 6)
+
+pruning:
+  p: 0.13                       # prune adjacent sequences whose peak error drops < 13%
+
+evaluation:
+  split_reference: train_mean   # "train_mean" = baseline mu/sigma fitted on TRAIN only (leak-free)
+
+baseline:
+  n_sigma: 3.0                  # z-score baseline: |x - mu_train| > n_sigma * sigma_train
+
+output:
+  run_dir: results/runs
+  figures_dir: results/figures
+  seed: 42
